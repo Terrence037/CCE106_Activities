@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "966386254551",
+    "project_id": "task10-ead01",
+    "storage_bucket": "task10-ead01.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:966386254551:android:c87c60634587c402b5e692",
+        "android_client_info": {
+          "package_name": "com.example.task10_firebase_cloudinary"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAk3WeucT8--lnPOw-0R7yj4wDcbIRWm_w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
