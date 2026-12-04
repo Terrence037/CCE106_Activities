@@ -23,7 +23,7 @@ class TodoApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Labexam2_Lastname',
+      title: 'Labexam2_Congson',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,

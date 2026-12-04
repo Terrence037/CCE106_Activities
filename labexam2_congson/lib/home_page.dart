@@ -47,71 +47,26 @@ class _HomePageState extends State<HomePage> {
     }
 
     try {
-      await _service.addTask(_taskController.text.trim());
       _taskController.clear();
-      FocusScope.of(context).unfocus();
+      if (mounted) FocusScope.of(context).unfocus();
+      
     } catch (e) {
       _showMessage('Failed to add task. Please try again.');
     }
   }
+  
+  Future<void> _openEditDialog(String id, String currentTitle) {
+  return showDialog<void>(
+    context: context,
+    builder: (_) => _EditTaskDialog(
+      id: id,
+      initialTitle: currentTitle,
+      service: _service,
+      validate: _validate,
+    ),
+  );
+}
 
-  Future<void> _openEditDialog(String id, String currentTitle) async {
-    // Pre-fill the field with the existing task title.
-    final editController = TextEditingController(text: currentTitle);
-    String? errorText;
-
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            return AlertDialog(
-              title: const Text('Edit Task'),
-              content: TextField(
-                controller: editController,
-                autofocus: true,
-                maxLength: _maxLength,
-                decoration: InputDecoration(
-                  hintText: 'Task name',
-                  errorText: errorText,
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(dialogContext),
-                  child: const Text('Cancel'),
-                ),
-                FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: TodoApp.primaryColor,
-                  ),
-                  onPressed: () async {
-                    final error = _validate(editController.text);
-                    if (error != null) {
-                      setDialogState(() => errorText = error);
-                      return;
-                    }
-                    try {
-                      await _service.updateTask(
-                        id,
-                        editController.text.trim(),
-                      );
-                      if (dialogContext.mounted) Navigator.pop(dialogContext);
-                    } catch (e) {
-                      _showMessage('Failed to update task.');
-                    }
-                  },
-                  child: const Text('Save'),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
-
-    editController.dispose();
-  }
 
   Future<void> _confirmDelete(String id, String title) async {
     await showDialog<void>(
@@ -144,7 +99,7 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Labexam2_Lastname')),
+      appBar: AppBar(title: const Text('Labexam2_Congson')),
       body: Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
         child: Column(
@@ -268,6 +223,79 @@ Widget _buildTaskCard(String id, String title) {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Edit dialog that owns (and disposes) its own controller.
+class _EditTaskDialog extends StatefulWidget {
+  final String id;
+  final String initialTitle;
+  final TaskService service;
+  final String? Function(String) validate;
+
+  const _EditTaskDialog({
+    required this.id,
+    required this.initialTitle,
+    required this.service,
+    required this.validate,
+  });
+
+  @override
+  State<_EditTaskDialog> createState() => _EditTaskDialogState();
+}
+
+class _EditTaskDialogState extends State<_EditTaskDialog> {
+  late final TextEditingController _controller =
+      TextEditingController(text: widget.initialTitle);
+  String? _errorText;
+
+  @override
+  void dispose() {
+    _controller.dispose(); // Disposed only when the dialog is truly gone.
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final error = widget.validate(_controller.text);
+    if (error != null) {
+      setState(() => _errorText = error);
+      return;
+    }
+    try {
+      await widget.service.updateTask(widget.id, _controller.text.trim());
+      if (mounted) Navigator.pop(context);
+    } catch (e) {
+      if (mounted) setState(() => _errorText = 'Failed to update task.');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Edit Task'),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        maxLength: 100,
+        decoration: InputDecoration(
+          hintText: 'Task name',
+          errorText: _errorText,
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: TodoApp.primaryColor,
+          ),
+          onPressed: _save,
+          child: const Text('Save'),
+        ),
+      ],
     );
   }
 }
